@@ -904,6 +904,16 @@ static CK_RV store_key(P11PROV_OBJ *key, CK_ATTRIBUTE *tmpl, int tmpl_cnt)
     P11PROV_SESSION *session = NULL;
     CK_RV rv;
 
+    if (p11prov_ctx_no_key_import(key->ctx)) {
+        /* The no-key-import quirk refuses to materialize foreign (software)
+         * keys as ephemeral session objects on the token. OpenSSL falls back
+         * to another provider (e.g. default) for such operations. Keymgmt
+         * imports that find a matching token object never reach this
+         * function, so token-resident keys are unaffected. */
+        P11PROV_debug("key store blocked by no-key-import quirk");
+        return CKR_FUNCTION_NOT_SUPPORTED;
+    }
+
     slots = p11prov_ctx_get_slots(key->ctx);
     if (!slots) {
         return CKR_GENERAL_ERROR;

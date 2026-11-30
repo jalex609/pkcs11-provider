@@ -41,6 +41,7 @@ struct p11prov_ctx {
     bool no_deinit;
     bool no_allowed_mechanisms;
     bool no_session_callbacks;
+    bool no_key_import;
     CK_USER_TYPE user_type;
     uint64_t blocked_calls;
     bool blocked_ops[OSSL_OP__HIGHEST + 1];
@@ -657,6 +658,11 @@ bool p11prov_ctx_is_call_blocked(P11PROV_CTX *ctx, uint64_t mask)
 bool p11prov_ctx_no_session_callbacks(P11PROV_CTX *ctx)
 {
     return ctx->no_session_callbacks;
+}
+
+bool p11prov_ctx_no_key_import(P11PROV_CTX *ctx)
+{
+    return ctx->no_key_import;
 }
 
 CK_INFO p11prov_ctx_get_ck_info(P11PROV_CTX *ctx)
@@ -1997,6 +2003,9 @@ int OSSL_provider_init(const OSSL_CORE_HANDLE *handle, const OSSL_DISPATCH *in,
             } else if (strncmp(str, "no-session-callbacks", toklen) == 0) {
                 show_quirks = true;
                 ctx->no_session_callbacks = true;
+            } else if (strncmp(str, "no-key-import", toklen) == 0) {
+                show_quirks = true;
+                ctx->no_key_import = true;
             } else if (strncmp(str, "luna-non-standard-cku-user", toklen)
                        == 0) {
                 show_quirks = true;
@@ -2021,6 +2030,9 @@ int OSSL_provider_init(const OSSL_CORE_HANDLE *handle, const OSSL_DISPATCH *in,
         }
         if (ctx->no_session_callbacks) {
             P11PROV_debug(" No session callbacks");
+        }
+        if (ctx->no_key_import) {
+            P11PROV_debug(" No foreign key import");
         }
         if (ctx->user_type != CKU_USER) {
             P11PROV_debug(" Vendor user type: [%08lx]", ctx->user_type);
