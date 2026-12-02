@@ -29,6 +29,15 @@ P11PROV_OBJ *p11prov_create_secret_key(P11PROV_CTX *provctx,
     int num;
     CK_RV ret;
 
+    if (p11prov_ctx_no_key_import(provctx)) {
+        /* The no-key-import quirk refuses to materialize caller-supplied
+         * secret material as session objects on the token (used by cipher
+         * operations and HKDF). Callers fall back to performing the
+         * operation in software. */
+        P11PROV_debug("secret key create blocked by no-key-import quirk");
+        return NULL;
+    }
+
     sess = p11prov_session_handle(session);
 
     P11PROV_debug("keys: create secret key (session:%lu secret:%p[%zu])", sess,

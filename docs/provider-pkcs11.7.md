@@ -207,6 +207,18 @@ Some implementatations of PKCS11 don't support `CKA_ALLOWED_MECHANISMS`
 attribute on keys. Setting this quirk prevents the provider from
 attempting to set and read this attribute.
 
+### no-key-import
+Refuses to materialize foreign (software, non-token) keys as ephemeral
+session objects on the token. Normally, when the provider is asked to
+perform an operation on a software key, it creates a session object on the
+token to execute the operation. With this quirk set, the provider declines
+to create such objects, and OpenSSL falls back to another provider (like
+the default one) for operations on software keys. Keys already resident on
+the token are unaffected, as are explicit imports performed directly
+through PKCS#11 APIs. Useful to keep software-key operations out of the
+token and to avoid ephemeral session objects being invalidated by module
+re-initialization.
+
 Default: none
 
 Example:
