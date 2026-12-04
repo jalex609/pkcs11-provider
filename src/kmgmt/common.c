@@ -360,6 +360,11 @@ void *p11prov_kmgmt_new(void *provctx, CK_KEY_TYPE type)
         return NULL;
     }
 
+    if (p11prov_ctx_no_key_import(ctx)) {
+        P11PROV_debug("mock key object creation refused by no-key-import quirk");
+        return NULL;
+    }
+
     key = p11prov_obj_new(provctx, CK_UNAVAILABLE_INFORMATION,
                           CK_P11PROV_IMPORTED_HANDLE, CKO_P11PROV_NEW_KEY);
     if (key) {
