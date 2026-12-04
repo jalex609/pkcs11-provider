@@ -771,6 +771,11 @@ static CK_RV p11prov_obj_import_public_key(P11PROV_OBJ *key,
         return CKR_GENERAL_ERROR;
     }
 
+    if (p11prov_ctx_no_key_import(ctx)) {
+        P11PROV_debug("public key import refused by no-key-import quirk");
+        return CKR_KEY_INDIGESTIBLE;
+    }
+
     switch (findctx.type) {
     case CKK_RSA:
         P11PROV_debug("obj import of RSA public key %p", key);
@@ -1683,6 +1688,11 @@ static CK_RV p11prov_obj_import_private_key(P11PROV_OBJ *key,
         return CKR_GENERAL_ERROR;
     }
 
+    if (p11prov_ctx_no_key_import(ctx)) {
+        P11PROV_debug("private key import refused by no-key-import quirk");
+        return CKR_KEY_INDIGESTIBLE;
+    }
+
     switch (findctx.type) {
     case CKK_RSA:
         rv = prep_rsa_find(ctx, params, &findctx);
@@ -2024,6 +2034,11 @@ P11PROV_OBJ *p11prov_obj_import_secret_key(P11PROV_CTX *ctx, CK_KEY_TYPE type,
     P11PROV_OBJ *key = NULL;
     CK_FLAGS usage = CKF_ENCRYPT | CKF_DECRYPT | CKF_SIGN | CKF_VERIFY
                      | CKF_WRAP | CKF_UNWRAP | CKF_DERIVE;
+
+    if (p11prov_ctx_no_key_import(ctx)) {
+        P11PROV_debug("secret key import refused by no-key-import quirk");
+        return NULL;
+    }
 
     /* TODO: cache find, see other key types */
 
